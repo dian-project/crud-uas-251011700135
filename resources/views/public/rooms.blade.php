@@ -213,9 +213,9 @@
                             <div class="room-card">
 
                                 {{-- GAMBAR --}}
-                                @if($room->gambar && file_exists(public_path('storage/' . $room->gambar)))
+                                @if($room->gambar && file_exists(public_path($room->gambar)))
                                     <img
-                                        src="{{ asset('storage/' . $room->gambar) }}"
+                                        src="{{ asset($room->gambar) }}"
                                         alt="{{ $room->tipe_kamar }}"
                                         class="room-image">
                                 @else
