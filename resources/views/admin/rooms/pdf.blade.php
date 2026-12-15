@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -96,10 +97,12 @@
 
                     <td>
                         @php
-                            $imagePath = public_path('storage/' . $room->gambar);
+                            $imagePath = $room->gambar
+                                ? public_path($room->gambar)
+                                : null;
                         @endphp
 
-                        @if ($room->gambar && file_exists($imagePath))
+                        @if ($imagePath && file_exists($imagePath))
                             <img
                                 src="{{ $imagePath }}"
                                 class="gambar"

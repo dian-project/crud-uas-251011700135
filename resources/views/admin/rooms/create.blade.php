@@ -132,7 +132,7 @@
 @endsection
 
 @section('custom-css')
-
+<style>
 .form-container {
     max-width: 850px;
     margin: 0 auto;
@@ -251,5 +251,5 @@
         flex-wrap: wrap;
     }
 }
-
+</style>
 @endsection

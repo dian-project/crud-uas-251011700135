@@ -1,9 +1,10 @@
+
 @extends('layouts.public')
 
 @section('title', 'Detail Kamar - HOTEL CAKRAWALA')
 
 @section('custom-css')
-
+<style>
     /* ================= DETAIL SECTION ================= */
 
     .detail-section {
@@ -236,7 +237,7 @@
             width: 100%;
         }
     }
-
+</style>
 @endsection
 
 @section('content')
@@ -252,10 +253,10 @@
 
                 <div class="detail-image-wrapper">
 
-                    @if($room->gambar && file_exists(public_path('storage/' . $room->gambar)))
+                    @if($room->gambar && file_exists(public_path($room->gambar)))
 
                         <img
-                            src="{{ asset('storage/' . $room->gambar) }}"
+                            src="{{ asset($room->gambar) }}"
                             alt="{{ $room->tipe_kamar }}"
                             class="detail-image">
 

@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\Room;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class RoomController extends Controller
@@ -41,9 +42,22 @@ class RoomController extends Controller
 
         $hotel = Hotel::firstOrFail();
 
+        // Pastikan folder public/rooms tersedia
+        $folder = public_path('rooms');
+
+        File::ensureDirectoryExists($folder);
+
+        // Simpan gambar langsung ke public/rooms
+        $file = $request->file('gambar');
+
+        $filename = Str::uuid() . '.' . strtolower(
+            $file->getClientOriginalExtension()
+        );
+
+        $file->move($folder, $filename);
+
         $validated['id_hotel'] = $hotel->id;
-        $validated['gambar'] = $request->file('gambar')
-            ->store('rooms', 'public');
+        $validated['gambar'] = 'rooms/' . $filename;
 
         Room::create($validated);
 
@@ -70,12 +84,26 @@ class RoomController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($room->gambar) {
-                Storage::disk('public')->delete($room->gambar);
-            }
 
-            $validated['gambar'] = $request->file('gambar')
-                ->store('rooms', 'public');
+            // Pastikan folder public/rooms tersedia
+            $folder = public_path('rooms');
+
+            File::ensureDirectoryExists($folder);
+
+            // Simpan gambar baru
+            $file = $request->file('gambar');
+
+            $filename = Str::uuid() . '.' . strtolower(
+                $file->getClientOriginalExtension()
+            );
+
+            $file->move($folder, $filename);
+
+            // Hapus gambar lama jika ada
+            $this->deleteRoomImage($room->gambar);
+
+            // Simpan lokasi gambar baru
+            $validated['gambar'] = 'rooms/' . $filename;
         }
 
         $room->update($validated);
@@ -87,9 +115,8 @@ class RoomController extends Controller
     // Menghapus data kamar
     public function destroy(Room $room)
     {
-        if ($room->gambar) {
-            Storage::disk('public')->delete($room->gambar);
-        }
+        // Hapus file gambar dari public/rooms
+        $this->deleteRoomImage($room->gambar);
 
         $room->delete();
 
@@ -97,14 +124,41 @@ class RoomController extends Controller
             ->with('success', 'Data kamar berhasil dihapus.');
     }
 
+    // Menghapus file gambar kamar
+    private function deleteRoomImage(?string $imagePath): void
+    {
+        if (!$imagePath) {
+            return;
+        }
+
+        // Hanya izinkan penghapusan file di dalam folder rooms
+        $filename = basename($imagePath);
+
+        if (
+            !str_starts_with($imagePath, 'rooms/') ||
+            $filename !== substr($imagePath, strlen('rooms/'))
+        ) {
+            return;
+        }
+
+        $fullPath = public_path('rooms/' . $filename);
+
+        if (File::exists($fullPath)) {
+            File::delete($fullPath);
+        }
+    }
+
+    // Export laporan data kamar ke PDF
     public function exportPdf()
     {
-    $rooms = Room::with('hotel')->orderBy('id', 'asc')->get();
+        $rooms = Room::with('hotel')
+            ->orderBy('id', 'asc')
+            ->get();
 
-    $pdf = Pdf::loadView('admin.rooms.pdf', compact('rooms'));
+        $pdf = Pdf::loadView('admin.rooms.pdf', compact('rooms'));
 
-    $pdf->setPaper('a4', 'landscape');
+        $pdf->setPaper('a4', 'landscape');
 
-    return $pdf->download('laporan-data-kamar.pdf');
+        return $pdf->download('laporan-data-kamar.pdf');
     }
 }

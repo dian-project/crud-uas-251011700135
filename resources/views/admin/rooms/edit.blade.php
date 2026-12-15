@@ -25,9 +25,9 @@
             <div class="form-group">
                 <label>Gambar Kamar Saat Ini</label>
 
-                @if ($room->gambar)
+                @if ($room->gambar && file_exists(public_path($room->gambar)))
                     <img
-                        src="{{ asset('storage/' . $room->gambar) }}"
+                        src="{{ asset($room->gambar) }}"
                         alt="Gambar Kamar"
                         class="current-image"
                     >
@@ -139,7 +139,7 @@
 @endsection
 
 @section('custom-css')
-
+<style>
 .form-container {
     max-width: 850px;
     margin: 0 auto;
@@ -257,5 +257,5 @@
         flex-wrap: wrap;
     }
 }
-
+</style>
 @endsection

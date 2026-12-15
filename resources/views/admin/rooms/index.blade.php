@@ -72,9 +72,9 @@
                                 <td>{{ $room->id_hotel }}</td>
 
                                 <td>
-                                    @if ($room->gambar)
+                                    @if ($room->gambar && file_exists(public_path($room->gambar)))
                                         <img
-                                            src="{{ asset('storage/' . $room->gambar) }}"
+                                            src="{{ asset($room->gambar) }}"
                                             alt="Gambar {{ $room->tipe_kamar }}"
                                             class="room-image"
                                         >
@@ -142,7 +142,7 @@
 @endsection
 
 @section('custom-css')
-
+<style>
     /* JUDUL HALAMAN */
 
     .page-title {
@@ -459,7 +459,7 @@
             justify-content: flex-start;
         }
     }
-
+</style>
 @endsection
 
 @section('scripts')

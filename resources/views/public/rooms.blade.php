@@ -1,3 +1,4 @@
+
 @extends('layouts.public')
 
 @section('title', 'Daftar Kamar - HOTEL CAKRAWALA')
@@ -211,18 +212,20 @@
                         <div class="col-md-6 col-lg-4">
 
                             <div class="room-card">
-                               
-                            {{-- GAMBAR --}}
-                             @if($room->gambar)
-                                <img
-                                    src="https://raw.githubusercontent.com/dian-project/crud-uas-251011700135/main/public/{{ $room->gambar }}"
-                                    alt="{{ $room->tipe_kamar }}"
-                                    class="room-image">
-                            @else
-                                <div class="room-image d-flex align-items-center justify-content-center">
-                                    <span class="text-muted">Gambar tidak tersedia</span>
-                                </div>
-                            @endif
+
+                                {{-- GAMBAR --}}
+                                @if($room->gambar && file_exists(public_path($room->gambar)))
+                                    <img
+                                        src="{{ asset($room->gambar) }}"
+                                        alt="{{ $room->tipe_kamar }}"
+                                        class="room-image">
+                                @else
+                                    <div class="room-image d-flex align-items-center justify-content-center">
+                                        <span class="text-muted">
+                                            Gambar tidak tersedia
+                                        </span>
+                                    </div>
+                                @endif
 
                                 {{-- INFORMASI --}}
                                 <div class="room-body">
