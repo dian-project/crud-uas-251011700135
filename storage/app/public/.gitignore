@@ -1,0 +1,6 @@
+
+*
+!.gitignore
+!rooms/
+rooms/*
+!rooms/**
