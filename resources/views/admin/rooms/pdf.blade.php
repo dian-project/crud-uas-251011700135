@@ -97,8 +97,12 @@
 
                     <td>
                         @php
-                            $imagePath = $room->gambar
-                                ? public_path($room->gambar)
+                            $imageName = $room->gambar
+                                ? basename($room->gambar)
+                                : null;
+
+                            $imagePath = $imageName
+                                ? public_path('assets/image/' . $imageName)
                                 : null;
                         @endphp
 

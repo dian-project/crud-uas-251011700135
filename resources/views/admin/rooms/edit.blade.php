@@ -25,9 +25,19 @@
             <div class="form-group">
                 <label>Gambar Kamar Saat Ini</label>
 
-                @if ($room->gambar && file_exists(public_path($room->gambar)))
+                @php
+                    $imageName = $room->gambar
+                        ? basename($room->gambar)
+                        : null;
+
+                    $imagePath = $imageName
+                        ? public_path('assets/image/' . $imageName)
+                        : null;
+                @endphp
+
+                @if ($imagePath && file_exists($imagePath))
                     <img
-                        src="{{ asset($room->gambar) }}"
+                        src="{{ asset('assets/image/' . $imageName) }}"
                         alt="Gambar Kamar"
                         class="current-image"
                     >

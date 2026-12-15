@@ -72,9 +72,19 @@
                                 <td>{{ $room->id_hotel }}</td>
 
                                 <td>
-                                    @if ($room->gambar && file_exists(public_path($room->gambar)))
+                                    @php
+                                        $imageName = $room->gambar
+                                            ? basename($room->gambar)
+                                            : null;
+
+                                        $imagePath = $imageName
+                                            ? public_path('assets/image/' . $imageName)
+                                            : null;
+                                    @endphp
+
+                                    @if ($imagePath && file_exists($imagePath))
                                         <img
-                                            src="{{ asset($room->gambar) }}"
+                                            src="{{ asset('assets/image/' . $imageName) }}"
                                             alt="Gambar {{ $room->tipe_kamar }}"
                                             class="room-image"
                                         >
@@ -143,8 +153,6 @@
 
 @section('custom-css')
 <style>
-    /* JUDUL HALAMAN */
-
     .page-title {
         margin-bottom: 25px;
     }
@@ -161,8 +169,6 @@
         color: #777;
         margin: 0;
     }
-
-    /* CARD DATA KAMAR */
 
     .room-card {
         background: white;
@@ -231,8 +237,6 @@
         color: white;
     }
 
-    /* NOTIFIKASI */
-
     .alert-success-custom {
         background: #d1fae5;
         color: #166534;
@@ -240,8 +244,6 @@
         border-radius: 5px;
         margin-bottom: 18px;
     }
-
-    /* TABEL */
 
     .table-card {
         width: 100%;
@@ -281,8 +283,6 @@
         border-radius: 4px;
     }
 
-    /* STATUS */
-
     .status {
         display: inline-block;
         padding: 5px 9px;
@@ -297,8 +297,6 @@
         background: #fee2e2;
         color: #991b1b;
     }
-
-    /* TOMBOL AKSI */
 
     .action-buttons {
         display: flex;
@@ -335,8 +333,6 @@
         color: white;
         opacity: .85;
     }
-
-    /* DATATABLES */
 
     .dt-container .dt-layout-row {
         display: flex;
@@ -420,10 +416,7 @@
         cursor: not-allowed;
     }
 
-    /* RESPONSIVE */
-
     @media (max-width: 768px) {
-
         .room-card {
             padding: 15px;
         }

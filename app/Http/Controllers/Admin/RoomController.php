@@ -12,6 +12,15 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class RoomController extends Controller
 {
+    /**
+     * Lokasi penyimpanan seluruh gambar kamar.
+     * Folder fisik: public/assets/image/
+     */
+    private function imageFolder(): string
+    {
+        return public_path('assets/image');
+    }
+
     // Menampilkan daftar kamar
     public function index()
     {
@@ -42,22 +51,22 @@ class RoomController extends Controller
 
         $hotel = Hotel::firstOrFail();
 
-        // Pastikan folder public/rooms tersedia
-        $folder = public_path('rooms');
+        File::ensureDirectoryExists($this->imageFolder());
 
-        File::ensureDirectoryExists($folder);
-
-        // Simpan gambar langsung ke public/rooms
         $file = $request->file('gambar');
 
+        // Nama file tetap menggunakan UUID
         $filename = Str::uuid() . '.' . strtolower(
             $file->getClientOriginalExtension()
         );
 
-        $file->move($folder, $filename);
+        // Simpan gambar ke public/assets/image/
+        $file->move($this->imageFolder(), $filename);
 
         $validated['id_hotel'] = $hotel->id;
-        $validated['gambar'] = 'rooms/' . $filename;
+
+        // Database hanya menyimpan nama file
+        $validated['gambar'] = $filename;
 
         Room::create($validated);
 
@@ -84,26 +93,23 @@ class RoomController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
+            File::ensureDirectoryExists($this->imageFolder());
 
-            // Pastikan folder public/rooms tersedia
-            $folder = public_path('rooms');
-
-            File::ensureDirectoryExists($folder);
-
-            // Simpan gambar baru
             $file = $request->file('gambar');
 
+            // Buat nama file UUID baru
             $filename = Str::uuid() . '.' . strtolower(
                 $file->getClientOriginalExtension()
             );
 
-            $file->move($folder, $filename);
+            // Simpan gambar baru
+            $file->move($this->imageFolder(), $filename);
 
-            // Hapus gambar lama jika ada
+            // Hapus gambar lama dari folder assets/image
             $this->deleteRoomImage($room->gambar);
 
-            // Simpan lokasi gambar baru
-            $validated['gambar'] = 'rooms/' . $filename;
+            // Simpan nama file saja ke database
+            $validated['gambar'] = $filename;
         }
 
         $room->update($validated);
@@ -115,33 +121,57 @@ class RoomController extends Controller
     // Menghapus data kamar
     public function destroy(Room $room)
     {
-        // Hapus file gambar dari public/rooms
+        // Hapus gambar kamar terlebih dahulu
         $this->deleteRoomImage($room->gambar);
 
+        // Hapus data kamar dari database
         $room->delete();
 
         return redirect()->route('admin.rooms.index')
             ->with('success', 'Data kamar berhasil dihapus.');
     }
 
-    // Menghapus file gambar kamar
+    /**
+     * Menghapus file gambar kamar.
+     *
+     * Mendukung format database lama:
+     * rooms/nama-file.jpg
+     *
+     * Dan format database baru:
+     * nama-file.jpg
+     *
+     * Penghapusan hanya dilakukan di public/assets/image/.
+     */
     private function deleteRoomImage(?string $imagePath): void
     {
         if (!$imagePath) {
             return;
         }
 
-        // Hanya izinkan penghapusan file di dalam folder rooms
+        // Ambil nama file saja
         $filename = basename($imagePath);
 
+        // Pastikan nama file aman
         if (
-            !str_starts_with($imagePath, 'rooms/') ||
-            $filename !== substr($imagePath, strlen('rooms/'))
+            $filename === '' ||
+            $filename === '.' ||
+            $filename === '..'
         ) {
             return;
         }
 
-        $fullPath = public_path('rooms/' . $filename);
+        // Terima hanya nama file atau format lama rooms/nama-file
+        $isNewFormat = $imagePath === $filename;
+        $isOldFormat = $imagePath === 'rooms/' . $filename;
+
+        if (!$isNewFormat && !$isOldFormat) {
+            return;
+        }
+
+        // Lokasi file selalu di folder baru
+        $fullPath = $this->imageFolder()
+            . DIRECTORY_SEPARATOR
+            . $filename;
 
         if (File::exists($fullPath)) {
             File::delete($fullPath);
