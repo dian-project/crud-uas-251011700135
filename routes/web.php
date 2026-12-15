@@ -26,18 +26,6 @@ Route::get('/kontak', function () {
     return view('public.contact');
 })->name('public.contact');
 
-Route::get('/test-foto', function () {
-    $path = public_path(
-        'storage/rooms/7vJXksXHE1vDO4cWFlchti7Y3nEFFYxOzaJ2D7KY.jpg'
-    );
-
-    if (!file_exists($path)) {
-        abort(404, 'Foto tidak ditemukan di public/storage/rooms');
-    }
-
-    return response()->file($path);
-});
-
 // Login admin
 Route::get('/admin/login', [AuthController::class, 'showLogin'])
     ->name('admin.login');
